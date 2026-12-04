@@ -13,39 +13,58 @@ for line in io.lines() do
 end
 
 local K = 3
-local topk = {}
 
-for k, v in pairs(buckets) do
-  table.insert(topk, {value = k, count = v})
+function topk_insert(t, item, lt)
+  table.insert(t, item)
 
   -- inplace insertion sort
-  for i = #topk - 1, 1, -1 do
-    local left = topk[i]
-    local right = topk[i+1]
+  for i = #t - 1, 1, -1 do
+    local left = t[i]
+    local right = t[i+1]
 
-    if left.count < right.count then
-      topk[i] = right
-      topk[i+1] = left
+    if lt(left, right) then
+      t[i] = right
+      t[i+1] = left
     else
       break
     end
   end
 
   -- prune table to K
-  if #topk > K then
-    for i = #topk, K + 1, -1 do
-      topk[i] = nil
+  if #t > K then
+    for i = #t, K + 1, -1 do
+      t[i] = nil
     end
   end
 end
 
-local solution = 1
+local topk = {}
+local bottomk = {}
+
+for k, v in pairs(buckets) do
+  local item = {value = k, count = v}
+  topk_insert(topk, item, function(l, r) return l.count < r.count end)
+  topk_insert(bottomk, item, function(l, r) return l.count > r.count end)
+end
+
+local topk_solution = 1
 
 print("== topk ==")
 for i, val in ipairs(topk) do
   print(i, val.value, val.count)
-  solution = solution * val.value
+  topk_solution = topk_solution * val.value
 end
 
 print("== solution ==")
-print(solution)
+print(topk_solution)
+
+local bottomk_solution = 1
+
+print("== bottomk ==")
+for i, val in ipairs(bottomk) do
+  print(i, val.value, val.count)
+  bottomk_solution = bottomk_solution * val.value
+end
+
+print("== solution ==")
+print(bottomk_solution)
