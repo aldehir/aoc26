@@ -1,45 +1,57 @@
 local grid = {}
+local trees = {}
 
 for line in io.lines() do
   local row = {}
   for i = 1, #line do
     if line:sub(i, i) == "#" then
       row[i] = true
+      table.insert(trees, {y = #grid + 1, x = i})
     end
   end
   table.insert(grid, row)
 end
 
-local function probe(g, y, x1, x2)
-  if g[y][x1] == nil then
-    return false
-  elseif g[y][x2] == nil then
-    return false
+local function is_tree(g, points)
+  for _, p in ipairs(points) do
+    if p.x < 1 or p.x > #g or p.y < 1 or p.y > #g then
+      return false
+    end
+    if g[p.y][p.x] == nil then
+      return false
+    end
   end
-
-  local dist = x2 - x1
-  if y + dist > #g then
-    return false
-  elseif g[y + dist][x1] == nil then
-    return false
-  elseif g[y + dist][x2] == nil then
-    return false
-  end
-
   return true
 end
 
-local size = #grid
-local count = 0
+local function probe(g, t1, t2)
+  local dx = t2.x - t1.x
+  local dy = t2.y - t1.y
+  return is_tree(g, {
+    {y = t1.y,           x = t1.x},
+    {y = t1.y + dy,      x = t1.x + dx},
+    {y = t1.y + dy + dx, x = t1.x + dx - dy},
+    {y = t1.y + dx,      x = t1.x - dy},
+  })
+end
 
-for y = 1, size do
-  for x1 = 1, size do
-    for x2 = x1 + 1, size do
-      if probe(grid, y, x1, x2) then
-        count = count + 1
-      end
+local aligned = 0
+local rotated = 0
+
+for i = 1, #trees do
+  for j = i + 1, #trees do
+    local t1 = trees[i]
+    local t2 = trees[j]
+
+    if t2.x > t1.x and t2.y == t1.y and probe(grid, t1, t2) then
+      aligned = aligned + 1
+    end
+
+    if t2.x > t1.x and t2.y >= t1.y and probe(grid, t1, t2) then
+      rotated = rotated + 1
     end
   end
 end
 
-print("Part 1:", count)
+print("Part 1:", aligned)
+print("Part 2:", rotated)
