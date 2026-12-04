@@ -12,7 +12,7 @@ for line in io.lines() do
   table.insert(grid, row)
 end
 
-local function is_tree(g, points)
+local function all_trees(g, points)
   for _, p in ipairs(points) do
     if p.x < 1 or p.x > #g or p.y < 1 or p.y > #g then
       return false
@@ -27,7 +27,7 @@ end
 local function probe(g, t1, t2)
   local dx = t2.x - t1.x
   local dy = t2.y - t1.y
-  return is_tree(g, {
+  return all_trees(g, {
     {y = t1.y,           x = t1.x},
     {y = t1.y + dy,      x = t1.x + dx},
     {y = t1.y + dy + dx, x = t1.x + dx - dy},
