@@ -9,6 +9,8 @@ local distances = {
 
 local program = io.read()
 
+
+-- part 1
 local dist = 0
 
 local curr = "r"
@@ -18,4 +20,37 @@ for i = 1, #program do
   curr = next
 end
 
-print(dist)
+print("Part 1:", dist)
+
+-- part 2
+
+local budget = { r = 0, o = 0, y = 0, g = 0, b = 0, v = 0 }
+
+for i = 1, #program do
+  local wp = program:sub(i, i)
+  budget[wp] = budget[wp] + 1
+end
+
+curr = "r"
+dist = 0
+
+while true do
+  -- find the best waypoint
+  local best = { waypoint = nil, distance = 0 }
+  for wp, remaining in pairs(budget) do
+    if remaining > 0 and distances[curr][wp] > best.distance then
+      best = { waypoint = wp, distance = distances[curr][wp] }
+    end
+  end
+
+  -- check if we reached the end
+  if best.waypoint == nil then
+    break
+  end
+
+  curr = best.waypoint
+  dist = dist + best.distance
+  budget[best.waypoint] = budget[best.waypoint] - 1
+end
+
+print("Part 2:", dist)
