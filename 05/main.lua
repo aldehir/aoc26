@@ -96,6 +96,7 @@ assert(exec(123, {op = "oct"}) == 173)
 
 local buttons = parse(io.read())
 
+-- part 1
 local results = {}
 local stack = {{0, 0}}
 
@@ -117,3 +118,26 @@ for k, _ in pairs(results) do
 end
 
 print("Part 1: " .. sum)
+
+-- part 2
+results = {}
+stack = {0}
+
+while #stack > 0 do
+  local val = table.remove(stack)
+
+  for _, btn in ipairs(buttons) do
+    local newval = exec(val, btn)
+    if newval <= 9999 and not results[newval] then
+      results[newval] = 1
+      table.insert(stack, newval)
+    end
+  end
+end
+
+sum = 0
+for k, _ in pairs(results) do
+  sum = sum + k
+end
+
+print("Part 2: " .. sum)
